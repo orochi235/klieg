@@ -1,4 +1,6 @@
 {
+  // alpo's file goes last: while weasel is in force it replaces `paths`, carrying these along.
+  "extends": ["./tsconfig.paths.json", "@msb235/alpo/tsconfig.json"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",

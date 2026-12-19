@@ -2,10 +2,6 @@
   "extends": "../../../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "../.tsbuild/tube-lab",
-    "paths": {
-      "@core/*": ["../../src/*"],
-      "@shared/*": ["../shared/*"]
-    },
     "rootDir": ".",
     "jsx": "react-jsx",
     "types": ["vite/client"],

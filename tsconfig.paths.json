@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@core/*": ["./packages/core/src/*"],
+      "@shared/*": ["./packages/core/dev/shared/*"]
+    }
+  }
+}

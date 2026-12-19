@@ -5,10 +5,7 @@
     "rootDir": ".",
     "jsx": "react-jsx",
     "types": ["vite/client"],
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "paths": {
-      "@core/*": ["../../src/*"]
-    }
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
   "include": ["*.ts", "*.tsx"],
   "references": [{ "path": "../.." }]

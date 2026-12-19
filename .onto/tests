@@ -1,5 +1,6 @@
 enlist: 6
 # How `onto test` runs this repository's suite on another node.
 plugin: node
-run: node_modules/.bin/vitest run
+# ALPO=npm: against the libraries npm installed, whatever checkouts the node has.
+run: env ALPO=npm node_modules/.bin/vitest run
 runner: vitest

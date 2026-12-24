@@ -7,10 +7,9 @@ open. Everything learned along the way is in [`docs/notes/`](docs/notes/README.m
 ## State
 
 - **npm has 0.16.7**, tagged `v0.16.7`, on `@msb235/blits` 0.7.0 and `@weasel-js` 1.9.1.
-  **`main` is on blits 0.16.1 and `@weasel-js` 1.14.2, unreleased.**
+  **`main` is on blits 1.6.0 and `@weasel-js` 2.0.0, unreleased.**
   Releasing is a tag push — see [releasing](docs/notes/README.md#releasing).
-- On 0.16.7, biome and `tsc -b` are clean, the full unit suite is green on the fleet (`onto test`)
-  and the dist test passes. The Playwright visual suite fails 12 specs on 0.16.6 and 0.16.7 alike,
+- The Playwright visual suite fails 12 specs on 0.16.6 and 0.16.7 alike,
   with byte-identical screenshots on both, at a load average of 16 to 24 on 2026-10-08. The same
   12 fail on blits 0.10.0 at a load average of 8 on 2026-10-11, by the same pixel counts in two
   runs, so they are moved baselines and not load: `looks.spec.ts`'s chrome, oil, flake, glitter,

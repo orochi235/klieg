@@ -93,10 +93,10 @@ a custom parser (`outline-face.ts:57`), which skips weasel's GPOS kerning. It ke
 and rn. weasel's GPOS reader gives AV −140, To −160, AT −174, LT −197, Yo −157, ov −40, rn +32 font
 units (measured 2026-11-26).
 
-weasel's side is built and unreleased (weasel batch 2026-11-26): `registerFontOutlines(…, { parsed })`
+weasel's side is released in 2.1.0: `registerFontOutlines(…, { parsed })`
 plus exported `isFontCollection`, `isDataForkFont`, `sfntFromCollection`, `collectionNamesOf` and
-`openTypeModuleOf`. weasel's `sfnt.ts` already has every fix klieg's copy has. Once a weasel release
-carries it:
+`openTypeModuleOf`. weasel's `sfnt.ts` already has every fix klieg's copy has. Once klieg is on
+it:
 1. Delete `packages/core/src/text/sfnt.ts` and import the collection helpers from `@weasel-js/font`.
 2. In `font.ts`, replace lines 7–11 with `const { parse } = openTypeModuleOf(opentype);`.
 3. In `resolveFace`:
@@ -119,7 +119,7 @@ when one owns it and the other uses it.
 
 ## Move onto blits' show schema
 
-blits `main` has `@msb235/blits/show` (merged 2026-11-26, unreleased): a plain-data `Show` of `Cue`s,
+blits `main` has `@msb235/blits/show` (released in 1.5.0): a plain-data `Show` of `Cue`s,
 and `play(mix, show, kinds)`, which cues each one on a mix. Slot cues compile to `mix.arc`. The
 planned order across repos is x-xstitch and x-pcb, then beamos, then blinken, then klieg. blits'
 `docs/show.md` rewrites this repo's schema as a `Show` and lists what doesn't fit. Its crossfades move onto `mix.arc` first ("Crossfades on blits' mix.arc" above). Custom `MotionPatch`es, looks, lighting, tint and transform aren't data, so they stay registered kinds. Closes when this

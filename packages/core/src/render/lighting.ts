@@ -146,6 +146,7 @@ export function track(spec: TrackSpec = {}): EnvPatch {
     };
     const aimed = Object.assign(read, { input: true });
     // A negative or NaN period snaps; blits' `lag` refuses one rather than snapping.
+    // biome-ignore lint/complexity/useMathMinMax: Math.max passes NaN through.
     const ms = followMs > 0 ? followMs : 0;
     return lag(aimed, {
       riseMs: ms,

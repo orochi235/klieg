@@ -103,7 +103,7 @@ export interface Host {
  * What a patch, signal or light source reads for one frame: blits' setting, with klieg's fields on
  * `host`. `dt` is `Infinity` under reduced motion. Valid only during the call it is handed to.
  */
-export type Setting = BlitsSetting<void, Host>;
+export type Setting = BlitsSetting<unknown, Host>;
 
 /**
  * A host whose fields read through to whichever frame `read` returns, so a mix holding it by

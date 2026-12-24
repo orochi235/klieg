@@ -145,11 +145,13 @@ export function track(spec: TrackSpec = {}): EnvPatch {
       return held.value;
     };
     const aimed = Object.assign(read, { input: true });
+    // A negative or NaN period snaps; blits' `lag` refuses one rather than snapping.
+    const ms = followMs > 0 ? followMs : 0;
     return lag(aimed, {
-      riseMs: followMs,
-      fallMs: followMs,
+      riseMs: ms,
+      fallMs: ms,
       floor: 0,
-      from: followMs > 0 ? 0 : undefined,
+      from: ms > 0 ? 0 : undefined,
     });
   };
   const yaw = aim('x', yawRange);

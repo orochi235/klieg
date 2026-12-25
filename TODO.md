@@ -76,13 +76,6 @@ distance field, isocontour or rotation-minimizing-frame code, so `tube/field.ts`
 `specOf`, the tube types and the break presets (`index.ts:151–166`). Read 2026-11-25. Closes when
 the logo lab builds on public imports only.
 
-## Crossfades on blits' `mix.arc`
-
-The motion compositor works out its enter/active/exit crossfade weights itself
-(`packages/core/src/motion/compositor.ts`, `weightAt`), although blits' `mix.arc` took its ramp from
-here. This comes before klieg moves onto blits' show schema, which compiles slots to `mix.arc`.
-Closes when the compositor cues arcs and keeps no weights of its own.
-
 ## One glyph pipeline with weasel
 
 klieg parses fonts with opentype.js (`src/text/font.ts:77`) and hands weasel the parsed font through
@@ -122,5 +115,5 @@ when one owns it and the other uses it.
 blits `main` has `@msb235/blits/show` (released in 1.5.0): a plain-data `Show` of `Cue`s,
 and `play(mix, show, kinds)`, which cues each one on a mix. Slot cues compile to `mix.arc`. The
 planned order across repos is x-xstitch and x-pcb, then beamos, then blinken, then klieg. blits'
-`docs/show.md` rewrites this repo's schema as a `Show` and lists what doesn't fit. Its crossfades move onto `mix.arc` first ("Crossfades on blits' mix.arc" above). Custom `MotionPatch`es, looks, lighting, tint and transform aren't data, so they stay registered kinds. Closes when this
+`docs/show.md` rewrites this repo's schema as a `Show` and lists what doesn't fit. Its motion timeline already cues one `mix.arc` (`packages/core/src/motion/compositor.ts`). Custom `MotionPatch`es, looks, lighting, tint and transform aren't data, so they stay registered kinds. Closes when this
 repo schedules through `play`.

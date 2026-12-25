@@ -247,6 +247,16 @@ describe('Timeline with degenerate durations', () => {
     expect(tl.poseAt(200, L).position[0]).toBe(100);
   });
 
+  it('holds the last frame of whichever segment plays last, at the end and past it', () => {
+    const x = (over: Partial<TimelineOptions>) => {
+      const tl = degenerate(over);
+      return [tl.duration, tl.duration + 5000].map((t) => tl.poseAt(t, L).position[0]);
+    };
+    expect(x({})).toEqual([100, 100]);
+    expect(x({ exit: patch(0, 100) })).toEqual([10, 10]);
+    expect(x({ exit: patch(0, 100), hold: 0 })).toEqual([1, 1]);
+  });
+
   it('is finished immediately when every segment is empty', () => {
     const tl = degenerate({
       enter: patch(0, 1),

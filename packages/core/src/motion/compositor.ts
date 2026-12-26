@@ -1,4 +1,4 @@
-import { type Mix, mix, patch } from '@msb235/blits';
+import { type ArcVoice, type Mix, mix, patch } from '@msb235/blits';
 import type { Pose } from '../pose.js';
 import { POSE_CHANNELS, POSE_KIT, REST } from '../pose.js';
 
@@ -83,27 +83,29 @@ interface Segment {
   period: number;
 }
 
+/**
+ * How long the last part of an arc lasts, in place of its own length. An arc leaves the mix as it
+ * ends, and a word is still drawn on that frame and past it, so the last part has to hold its end.
+ */
+const FOR_GOOD = Number.MAX_SAFE_INTEGER;
+
 export class Timeline {
   duration: number;
   /** Where the enter patch's duration ends. Fixed: `release()` only moves what comes after it. */
   readonly enterEnd: number;
   /** Where the hold ends and the exit begins. `Infinity` on a held timeline until `release()`. */
   activeEnd: number;
-  private segments: Segment[];
+  private segments: readonly Segment[] = [];
   private readonly blend: number;
   private readonly opts: TimelineOptions;
   private held: boolean;
   /**
-   * One voice per layer of each segment, which the mix starts, loops and holds at its edges; its
-   * weight is this timeline's crossfade. No voice fades, and each holds both edges, so none ever
-   * leaves the mix and `poseAt` can read back in time. `release` re-cues rather than retimes.
+   * One blits arc, which crossfades the segments over `blendMs`. Its parts leave as they finish, so
+   * `poseAt` reads back in time through a fresh one, and `release` re-cues rather than retimes.
    */
   private mix: Mix<LetterInfo, Pose>;
-  /** The reading in progress, which every voice's weight is asked about. */
+  /** The latest reading. */
   private at = 0;
-  /** `norm` for one reading, memoized: every voice asks for it and it is the same answer. */
-  private normAt = Number.NaN;
-  private norm = 1;
 
   constructor(opts: TimelineOptions) {
     this.opts = opts;
@@ -112,7 +114,6 @@ export class Timeline {
     this.duration = 0;
     this.enterEnd = slotDuration(opts.enter);
     this.activeEnd = 0;
-    this.segments = [];
     this.build(this.held ? Number.POSITIVE_INFINITY : (opts.hold as number));
     this.mix = this.cue();
   }
@@ -123,19 +124,20 @@ export class Timeline {
    */
   private cue(): Mix<LetterInfo, Pose> {
     const cued = mix<LetterInfo, Pose>(POSE_KIT, {});
+    const parts: { [K in SlotName]?: ArcVoice<LetterInfo, Pose>[] } = {};
+    let hold = 0;
     for (const seg of this.segments) {
-      for (const layer of layers(this.opts[seg.name])) {
-        cued.cue({
-          patch: patch<LetterInfo, Pose>(seg.period, (phase, letter) => layer.at(phase, letter), {
-            writes: POSE_CHANNELS,
-          }),
-          start: seg.start,
-          loop: seg.loop && seg.period > 0 ? true : 1,
-          freeze: 'both',
-          weight: () => this.weightAt(seg, this.at),
-        });
-      }
+      const duration = seg === this.segments.at(-1) ? FOR_GOOD : seg.end - seg.start;
+      if (seg.name === 'active') hold = duration;
+      parts[seg.name] = layers(this.opts[seg.name]).map((layer) => ({
+        patch: patch<LetterInfo, Pose>(seg.period, (phase, letter) => layer.at(phase, letter), {
+          writes: POSE_CHANNELS,
+        }),
+        loop: seg.loop && seg.period > 0 ? true : 1,
+        duration,
+      }));
     }
+    cued.arc({ ...parts, hold, blend: this.blend });
     return cued;
   }
 
@@ -163,7 +165,6 @@ export class Timeline {
         },
       ] satisfies Segment[]
     ).filter((seg) => seg.end > seg.start);
-    this.normAt = Number.NaN;
   }
 
   /**
@@ -201,44 +202,5 @@ export class Timeline {
     this.at = elapsed;
     this.mix.sync(elapsed);
     return this.mix.probe(letter, out);
-  }
-
-  /**
-   * The segment's own ramp, times the guard against three segments overlapping at once. Pairwise-
-   * complementary ramps sum to 1, but a `hold` shorter than `blendMs` overlaps all three and the
-   * total runs past 1 — which reads as the word lurching.
-   */
-  private weightAt(seg: Segment, elapsed: number): number {
-    const own = this.weight(seg, elapsed);
-    if (own <= 0) return 0;
-    if (this.normAt !== elapsed) {
-      let total = 0;
-      for (const other of this.segments) total += Math.max(0, this.weight(other, elapsed));
-      this.norm = total > 1 ? 1 / total : 1;
-      this.normAt = elapsed;
-    }
-    return own * this.norm;
-  }
-
-  /** Ramps 0→1 over the blend window at the segment's leading edge and back down at its trailing. */
-  private weight(seg: Segment, elapsed: number): number {
-    const half = this.blend / 2;
-    const head = seg.start - half;
-    const tail = seg.end + half;
-
-    // Whichever segment starts at 0 and whichever ends at `duration` hold full weight past that edge
-    // rather than fading to nothing; a zero-length enter makes `active` the former. Windowing them
-    // would drop the word to rest on the last frame, which callers clamp to exactly `duration`.
-    const atStart = seg.start === 0;
-    const atEnd = seg.end === this.duration;
-    if ((!atStart && elapsed < head) || (!atEnd && elapsed >= tail)) return 0;
-
-    const inW = atStart ? 1 : this.ramp(elapsed - head);
-    const outW = atEnd ? 1 : this.ramp(tail - elapsed);
-    return Math.min(inW, outW);
-  }
-
-  private ramp(into: number): number {
-    return this.blend > 0 ? Math.min(1, into / this.blend) : 1;
   }
 }

@@ -3,7 +3,7 @@
 **For:** whoever works on klieg's internals and already knows its public surface from the top-level
 README. **Answers:** what the code does not say — measured results, decisions taken against an
 alternative, and traps that each cost someone a cycle. Current work and open questions are in
-[`HANDOFF.md`](../../HANDOFF.md); designs are in [`docs/superpowers/specs/`](../superpowers/specs/).
+[`TODO.md`](../../TODO.md); designs are in [`docs/superpowers/specs/`](../superpowers/specs/).
 
 - [Text, glyphs and placement](text.md)
 - [Tubes](tubes.md)

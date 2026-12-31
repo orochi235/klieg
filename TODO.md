@@ -1,6 +1,77 @@
 # TODO
 
-Work klieg owes that has no other home yet.
+Work klieg owes that has no other home yet. What was learned along the way is in
+[`docs/notes/`](docs/notes/README.md); designs are in [`docs/superpowers/specs/`](docs/superpowers/specs/).
+
+## Release `main`
+
+npm has 0.16.7 (2026-10-08), on `@msb235/blits` 0.7.0 and `@weasel-js` 1.9.1. `main` is on blits 1.11.0
+and `@weasel-js` 2.1.0. Releasing is a tag push — see [releasing](docs/notes/README.md#releasing).
+
+## Look at the moved visual baselines, then re-bless them
+
+Twelve of the Playwright suite's specs fail, by the same pixel counts at a load average of 8 as at 16 to
+24 (2026-10-08 and 11), and 0.16.6 and 0.16.7 render them byte for byte alike, so the baselines moved:
+`looks.spec.ts`'s chrome, oil, flake, glitter, tubing, ice, off-axis tubing, static lighting, flake
+seeding, flicker, hue and roving. Two are explained: off-axis `tubing` (1899 pixels) and `hue` on a
+`tubing` sign (335) differ on `JACKPOT!`'s `A`, where the tube goes around the counter since `caee62c`.
+Off-axis specs move again now that `transform` turns about the middle of the ink's face, and the suite has
+not run since. Run it on a quiet machine, and never re-bless unseen.
+
+No baseline covers `power` or `kicks`; [the notes](docs/notes/README.md#the-visual-suite) list the other gaps.
+
+## Waiting on a decision
+
+Each needs someone looking at renders or choosing; none is safe to settle unattended.
+
+- **Re-express `tubing`, `piping` and `sequin` as fills.** The last slice of
+  [wells and fills](docs/superpowers/specs/2026-09-01-wells-and-fills-design.md); it moves visual
+  baselines and is judged on its renders.
+- **Pavé's sheet has loose ends.** A dithered fade reads grainy from about 70% opacity down,
+  while blending snaps every stone black on a fade's first frame — which is worse is a look call.
+  Stones the seam cuts show dark specks where the cut face sees into the hollow letter; dropping
+  those stones is the likely fix. Individual stones as effect parts are not designed. Every letter
+  draws the whole sheet twice and the mask discards most of it, at an unmeasured cost.
+- **`piping`'s `G` still bends tighter than its minimum.** The fixes tried each redraw the alphabet
+  or move the fault to another corner; [tangential
+  junctions](docs/superpowers/specs/2026-08-22-tangential-junctions-design.md) lays out the choice.
+- **Archivo Black's `K` and `k` show a tapering bevel highlight**, from arm sides 1–2.5° off
+  parallel in the font itself. Swap the face, regularize outlines at load, or leave it.
+- **The lamp's defaults are unsampled.** Radius, strength and falloff were judged at one lamp
+  position on one five-letter word, before the registration fix, so they were tuned partly around
+  the defect.
+- **`hue` cannot be reached from a `/show/` share link**: `apps/lab/src/show-config.ts` has no
+  effects key, and no shipped look carries effects.
+- **The tube gallery has unruled questions**: `spread-none` renders the same as the default
+  cell, `luma 0.8` blows out to near-white, and the geometry-only cells read alike at 150px.
+- **A sign's sparks are clipped to its canvas box.** Whether to raise `bleed` or give layers a way
+  past the anchor was asked and not answered.
+- **The portfolio masthead proof sheet** at `~/site/sheet/` (unversioned, the only copy) is blocked
+  on these choices: card 31's tracking, card 28's material, the haze behind the type, whether the
+  metals take `lt=sweep`, card 17's off-center swash, and card 18 as `oil` or teal enamel. Rebuild is
+  `build.py <dir>` then `assemble.py <dir>`.
+
+## Built without a review
+
+- **`dwell`, `attach` and `pointOn` were built with no review gates**, on instruction. Every design
+  call in [their](docs/superpowers/specs/2026-09-14-hinge-signal-design.md)
+  [specs](docs/superpowers/specs/2026-09-15-attach-pointon-design.md) was the building session's.
+- **`TubeSpec.contours` is keyed by role** (`counter`, `outline`) because the build went ahead
+  while that question was open. A flat `counters` field was the alternative, and is a cheap rename
+  before anyone depends on it.
+- **The tube power states' overload trip, `level()`, `peak()` and `drop`** are the building
+  session's shape for what was asked; the rest of
+  [tube power](docs/superpowers/specs/2026-09-15-tube-power-design.md) was chosen in conversation.
+
+## Designed, unbuilt
+
+- **[The shared surface](docs/superpowers/specs/2026-09-12-shared-surface-design.md)**: the labs as
+  tenants of labkit's one renderer. Its [plan](docs/superpowers/plans/2026-09-12-shared-surface.md)
+  is the only plan left in the tree.
+- **Run spans** — `LetterInfo.span`, from [text runs](docs/superpowers/specs/2026-08-19-text-runs-design.md).
+- **A floating legend** for kliegsminister, from [legend palette](docs/superpowers/specs/2026-08-23-legend-palette-design.md).
+- **Tube layout strategies** `concentric`, `spine` and `single-stroke`, from
+  [tube layout strategies](docs/superpowers/specs/2026-08-26-tube-layout-strategies-design.md).
 
 ## A wrapped word keeps its line breaks through a resize
 
@@ -63,10 +134,8 @@ diffed. klieg has more than one copy of some ring helpers: `render/tube/resample
 `render/wells/rings.ts` each have `resample` and `smooth`, and `tube/offset.ts` `orientRings`
 repeats `wells/rings.ts` `orient`. `@weasel-js/geom` already has `ringSignedArea`,
 `polygonContainsPoint` and an exact arc-length query (`along`) that would replace the hand-rolled
-sums in `tube/legs.ts` and `tube/wander.ts`. `text/sfnt.ts` copies `@weasel-js/font`'s internal
-`outline/sfnt.ts` and `dataFork.ts`, which the font package doesn't export. Weasel has no signed
-distance field, isocontour or rotation-minimizing-frame code, so `tube/field.ts` and
-`tube/frames.ts` would be new to it.
+sums in `tube/legs.ts` and `tube/wander.ts`. Weasel has no signed distance field, isocontour or
+rotation-minimizing-frame code, so `tube/field.ts` and `tube/frames.ts` would be new to it.
 
 ## The logo lab needs a public tube API
 
@@ -88,8 +157,8 @@ units (measured 2026-11-26).
 
 weasel's side is released in 2.1.0: `registerFontOutlines(…, { parsed })`
 plus exported `isFontCollection`, `isDataForkFont`, `sfntFromCollection`, `collectionNamesOf` and
-`openTypeModuleOf`. weasel's `sfnt.ts` already has every fix klieg's copy has. Once klieg is on
-it:
+`openTypeModuleOf`. weasel's `sfnt.ts` already has every fix klieg's copy has. klieg
+is on 2.1.0, so what's left is here:
 1. Delete `packages/core/src/text/sfnt.ts` and import the collection helpers from `@weasel-js/font`.
 2. In `font.ts`, replace lines 7–11 with `const { parse } = openTypeModuleOf(opentype);`.
 3. In `resolveFace`:
@@ -117,3 +186,13 @@ and `play(mix, show, kinds)`, which cues each one on a mix. Slot cues compile to
 planned order across repos is x-xstitch and x-pcb, then beamos, then blinken, then klieg. blits'
 `docs/show.md` rewrites this repo's schema as a `Show` and lists what doesn't fit. Its motion timeline already cues one `mix.arc` (`packages/core/src/motion/compositor.ts`). Custom `MotionPatch`es, looks, lighting, tint and transform aren't data, so they stay registered kinds. Closes when this
 repo schedules through `play`.
+
+## Long curves facet
+
+The rendered extrusion samples at a fixed `curveSegments` of 10, which leaves a crease across
+great-vibes' capital `M` at masthead size. See [text](docs/notes/text.md#glyphs).
+
+## Unmeasured render costs
+
+A lamp on `by: 'all'` may re-upload every run's vertex buffer each frame, and `tile`'s remaining cost is
+mostly the shell's own distance field of the letter's skin.
